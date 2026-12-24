@@ -57,7 +57,7 @@ h2,h3{margin:0;font-weight:700}
 .card.H{--bg:#2a1240;--hi:#ff9ec0;--lo:#4fa8ff}.H.flip{animation:flip .4s steps(5) both,shine .5s .4s steps(2) 5}
 /* 상단 자원 */
 #top{display:flex;gap:3px;padding:12px 10px 4px;align-items:center}
-#top{gap:2px}#top .res{padding:3px 2px;gap:2px}#top .res b{font-size:13px;letter-spacing:-.5px}#top #cld1,#top #snd1{padding:4px!important}@media (max-width:380px){#top .res .ic{zoom:.75}#top .res b{font-size:12px}}
+#top{gap:2px}#top .res{padding:3px 2px;gap:2px}#top .res b{font-size:13px;letter-spacing:-.5px}#top #cld1{padding:4px!important}@media (max-width:380px){#top .res .ic{zoom:.75}#top .res b{font-size:12px}}
 .res{--bg:#0a223f;display:flex;align-items:center;gap:3px;padding:3px 4px 3px 3px;font-weight:700;font-variant-numeric:tabular-nums;flex:1;min-width:0;justify-content:flex-start}
 .res b{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #main{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;padding:6px 10px 14px}
@@ -208,8 +208,7 @@ h2,h3{margin:0;font-weight:700}
     <div class="res px"><i class="ic ic-dia"></i><b id="r-dia">0</b></div>
     <div class="res px"><i class="ic ic-food"></i><b id="r-food">0</b></div>
     <div class="res px"><i class="ic ic-toy"></i><b id="r-toy">0</b></div>
-    <button class="res px" id="cld1" style="flex:none;padding:6px;position:relative" aria-label="저장·이어하기"><i class="ic ic-cloud"></i><span id="cld-dot" style="position:absolute;right:2px;top:2px;width:6px;height:6px;background:#8a96a8;border:1px solid #000"></span></button>
-    <button class="res px sndb" id="snd1" style="flex:none;padding:6px" aria-label="소리 켜기/끄기"><i class="ic ic-snd"></i></button>
+    <button class="res px" id="cld1" style="flex:none;position:relative" aria-label="설정"><i class="ic ic-gear"></i><span id="cld-dot" style="position:absolute;right:1px;top:1px;width:6px;height:6px;background:#8a96a8;border:1px solid #000"></span></button>
   </div>
   <main id="main">
     <!-- 홈 -->
@@ -499,6 +498,7 @@ const ICON={
  mute:["...k......","..kk......","kkwk.r..r.","kwwk..rr..","kwwk..rr..","kkwk.r..r.","..kk......","...k......"],
  bust:["k.....k",".k...k.","..k.k..","...k...","..k.k..",".k...k.","k.....k"],
  dia:["..kkkkk..",".kcwccck.","kcwcccbck","kkkkkkkkk",".kcccbck.","..kcbck..","...kbk...","....k...."],
+ gear:["...kkk...","..kyyyk..","kkkyyykkk","kyyykyyyk","kyykwkyyk","kyyykyyyk","kkkyyykkk","..kyyyk..","...kkk..."],
  cloud:["...kkk....","..kwwwkk..",".kkwwwwwk.","kwwwwwwwwk","kwwwwwwwlk","kwlllllllk",".kkkkkkkk."],
  exp:["..kkk..",".kcck..","kcwcck.","kccccck","kccccck",".kccck.","..kkk.."],
 };
@@ -512,12 +512,13 @@ function iconEl(id,size=40){const c=document.createElement('canvas'),src=pixIcon
 
 
 /* ---------- 소리(브라우저에서 바로 합성) ---------- */
-const SND={ctx:null,on:true,last:{}};
+const SND={ctx:null,on:true,last:{},sv:.8,mv:.6};
+try{const v=JSON.parse(localStorage.getItem('nyang_vol')||'null');if(v){SND.sv=+v.s;SND.mv=+v.m;}}catch(e){}
 try{const v=localStorage.getItem('nyang_snd');if(v!==null)SND.on=v==='1';}catch(e){}
-function au(){try{if(!SND.ctx){const A=window.AudioContext||window.webkitAudioContext;if(!A)return null;SND.ctx=new A();SND.master=SND.ctx.createGain();SND.master.gain.value=0.35;SND.master.connect(SND.ctx.destination);}if(SND.ctx.state==='suspended')SND.ctx.resume();}catch(e){}return SND.ctx;}
-function tone(f,dur,type,vol,slide,delay){const a=SND.ctx;if(!a)return;const t=a.currentTime+(delay||0),o=a.createOscillator(),g=a.createGain();o.type=type||'square';o.frequency.setValueAtTime(f,t);if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(30,f+slide),t+dur);g.gain.setValueAtTime(vol||.2,t);g.gain.exponentialRampToValueAtTime(0.001,t+dur);o.connect(g);g.connect(SND.master);o.start(t);o.stop(t+dur+0.03);}
+function au(){try{if(!SND.ctx){const A=window.AudioContext||window.webkitAudioContext;if(!A)return null;SND.ctx=new A();SND.master=SND.ctx.createGain();SND.master.gain.value=0.35;SND.master.connect(SND.ctx.destination);SND.sfx=SND.ctx.createGain();SND.sfx.gain.value=SND.sv;SND.sfx.connect(SND.master);}if(SND.ctx.state==='suspended')SND.ctx.resume();}catch(e){}return SND.ctx;}
+function tone(f,dur,type,vol,slide,delay){const a=SND.ctx;if(!a)return;const t=a.currentTime+(delay||0),o=a.createOscillator(),g=a.createGain();o.type=type||'square';o.frequency.setValueAtTime(f,t);if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(30,f+slide),t+dur);g.gain.setValueAtTime(vol||.2,t);g.gain.exponentialRampToValueAtTime(0.001,t+dur);o.connect(g);g.connect(SND.sfx);o.start(t);o.stop(t+dur+0.03);}
 let NB=null;function noise(dur,vol,hp){const a=SND.ctx;if(!a)return;if(!NB){NB=a.createBuffer(1,a.sampleRate*0.5,a.sampleRate);const d=NB.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;}
-  const n=a.createBufferSource();n.buffer=NB;const f=a.createBiquadFilter();f.type='highpass';f.frequency.value=hp||800;const g=a.createGain(),t=a.currentTime;g.gain.setValueAtTime(vol||.2,t);g.gain.exponentialRampToValueAtTime(0.001,t+dur);n.connect(f);f.connect(g);g.connect(SND.master);n.start(t);n.stop(t+dur+0.02);}
+  const n=a.createBufferSource();n.buffer=NB;const f=a.createBiquadFilter();f.type='highpass';f.frequency.value=hp||800;const g=a.createGain(),t=a.currentTime;g.gain.setValueAtTime(vol||.2,t);g.gain.exponentialRampToValueAtTime(0.001,t+dur);n.connect(f);f.connect(g);g.connect(SND.sfx);n.start(t);n.stop(t+dur+0.02);}
 function sfx(k){if(!SND.on||!SND.ctx)return;const now=performance.now(),gap={shoot:80,hit:50,kill:45,gem:40,ui:40}[k]||0;if(gap&&now-(SND.last[k]||0)<gap)return;SND.last[k]=now;
  switch(k){case 'shoot':tone(900,.05,'square',.04,-350);break;case 'hit':tone(240,.04,'square',.06,-90);break;
   case 'kill':tone(540,.07,'triangle',.12,420);noise(.05,.06,2500);break;
@@ -535,7 +536,9 @@ function sfx(k){if(!SND.on||!SND.ctx)return;const now=performance.now(),gap={sho
   case 'eat':tone(500,.06,'triangle',.12,-200);tone(420,.06,'triangle',.12,-150,.09);break;
   case 'happy':[880,1175].forEach((f,i)=>tone(f,.08,'triangle',.1,200,i*.08));break;}}
 document.addEventListener('pointerdown',e=>{au();if(e.target.closest&&e.target.closest('button'))sfx('ui');},true);
-function setSnd(on){SND.on=on;try{localStorage.setItem('nyang_snd',on?'1':'0');}catch(e){}if(BGM.bus&&SND.ctx)BGM.bus.gain.setTargetAtTime(on?1:0,SND.ctx.currentTime,.1);document.querySelectorAll('.sndb i').forEach(i=>i.className='ic ic-'+(on?'snd':'mute'));}
+const BGM_ON=false;
+function setVol(k,v){SND[k]=v;try{localStorage.setItem('nyang_vol',JSON.stringify({s:SND.sv,m:SND.mv}));}catch(e){}const a=SND.ctx;if(!a)return;if(k==='sv'&&SND.sfx)SND.sfx.gain.setTargetAtTime(v,a.currentTime,.03);if(k==='mv'&&BGM.bus&&SND.on)BGM.bus.gain.setTargetAtTime(v,a.currentTime,.05);}
+function setSnd(on){SND.on=on;try{localStorage.setItem('nyang_snd',on?'1':'0');}catch(e){}if(BGM.bus&&SND.ctx)BGM.bus.gain.setTargetAtTime(on?SND.mv:0,SND.ctx.currentTime,.1);if(typeof cloudDot==='function'&&sheetKind==='save'&&$('st-mute'))$('st-mute').checked=!on;document.querySelectorAll('.sndb i').forEach(i=>i.className='ic ic-'+(on?'snd':'mute'));}
 
 
 /* ---------- 배경음악 (자작 8비트, 브라우저에서 합성) ----------
@@ -583,7 +586,7 @@ function mstep(tr,t){const M=MUS[tr.name],i=tr.step%M.mel.length,bar=Math.floor(
   tr.step++;tr.next+=sd;}
 for(const k in MUS)MUS[k].name=k;
 function bgmPlay(name){const a=SND.ctx;if(!a||BGM.cur===name)return;
-  if(!BGM.bus){BGM.bus=a.createGain();BGM.bus.gain.value=SND.on?1:0;BGM.bus.connect(SND.master);}
+  if(!BGM.bus){BGM.bus=a.createGain();BGM.bus.gain.value=SND.on?SND.mv:0;BGM.bus.connect(SND.master);}
   const now=a.currentTime;if(BGM.tr){const o=BGM.tr;o.stop=true;o.g.gain.cancelScheduledValues(now);o.g.gain.setValueAtTime(o.g.gain.value,now);o.g.gain.linearRampToValueAtTime(0.0001,now+1.2);setTimeout(()=>{try{o.g.disconnect();}catch(e){}},2500);}
   BGM.cur=name;if(!name){BGM.tr=null;return;}
   const g=a.createGain();g.gain.setValueAtTime(0.0001,now);g.gain.linearRampToValueAtTime(.55,now+1.2);g.connect(BGM.bus);
@@ -849,7 +852,7 @@ function openAch(){
   topAll(box,ready.length,()=>{ready.forEach(a=>{give(a.rw);S.ach[a.id]=1;});save();toast('집사 미션 보상을 모두 받았어요');openAch();refresh();});
   sheet('집사 미션',box,[{t:'닫기',cls:'sea'}],'ach');
 }
-$('snd1').onclick=$('snd2').onclick=()=>{au();setSnd(!SND.on);};
+$('snd2').onclick=()=>{au();setSnd(!SND.on);};
 $('qstrip').onclick=()=>{const q=curQ(),[v,g]=q.p();if(v>=g)claimQ();else openQ();};
 $('h-craft').onclick=openCraft;$('h-gift').onclick=openGift;$('h-dm').onclick=openDM;$('h-ach').onclick=openAch;
 
@@ -1618,7 +1621,7 @@ function cloudAttach(ref,key){if(CLunsub){try{CLunsub();}catch(e){}CLunsub=null;
         else if((r.t||0)>CL.sync){if((S.ts||0)<=CL.sync){applySave(o,'다른 기기 기록으로 이어서 해요');setSync(r.t);}else askRemote(r,true);}
         else cloudPush();}
       if(sheetKind==='save')openSave();return;}
-    if(r&&r.dev!==CL.dev&&(r.t||0)>CL.sync&&!CL.stale){CL.stale=true;CL.why='';cloudDot();toast('다른 기기에서 새 기록이 저장됐어요. 구름 버튼에서 확인하세요');if(sheetKind==='save')openSave();}
+    if(r&&r.dev!==CL.dev&&(r.t||0)>CL.sync&&!CL.stale){CL.stale=true;CL.why='';cloudDot();toast('다른 기기에서 새 기록이 저장됐어요. 톱니바퀴에서 확인하세요');if(sheetKind==='save')openSave();}
   },e=>{if(CL.ref!==ref)return;clearTimeout(to);CL.st='err';CL.why='저장 연결이 끊겼어요. 페이지를 다시 열어 주세요.';cloudDot();});}
 
 /* ---------- ID·비밀번호 로그인 (Firebase) — 게임 사이트(itch.io 등)에 올린 공개용에서만 켜짐 ----------
@@ -1692,7 +1695,17 @@ function openSave(){const st={on:'<b style="color:#43d1a8">연결됨</b>',wait:'
    <textarea id="cd-in" rows="3" placeholder="여기에 이어하기 코드를 붙여넣기" style="width:100%;font:12px monospace;background:#06152b;color:#fff;border:2px solid #000;word-break:break-all"></textarea>
    <div class="row" style="justify-content:center"><button class="btn coral sm" id="cd-load">코드로 불러오기</button></div>
    <p class="dim" style="margin:0">불러오면 이 기기의 지금 기록은 그 코드의 기록으로 바뀌어요.</p></div>`;
-  sheet('저장·이어하기',b,[],'save');
+  const snd=document.createElement('div');snd.className='px panel';snd.style.cssText='display:flex;flex-direction:column;gap:8px';
+  snd.innerHTML=`<div class="ptitle"><h3>소리</h3></div>
+   <label class="chk" style="margin:0"><input type="checkbox" id="st-mute" ${SND.on?'':'checked'}><span class="box px"></span>모든 소리 끄기</label>
+   <label style="display:flex;align-items:center;gap:8px">효과음<input type="range" id="st-sv" min="0" max="100" value="${Math.round(SND.sv*100)}" style="flex:1;accent-color:#ffcf3f"><b id="st-svn" style="width:34px;text-align:right">${Math.round(SND.sv*100)}</b></label>
+   ${BGM_ON?`<label style="display:flex;align-items:center;gap:8px">배경음악<input type="range" id="st-mv" min="0" max="100" value="${Math.round(SND.mv*100)}" style="flex:1;accent-color:#ffcf3f"><b id="st-mvn" style="width:34px;text-align:right">${Math.round(SND.mv*100)}</b></label>`:''}`;
+  b.prepend(snd);
+  sheet('설정',b,[],'save');
+  $('st-mute').onchange=e=>{au();setSnd(!e.target.checked);};
+  $('st-sv').oninput=e=>{au();const v=e.target.value/100;$('st-svn').textContent=e.target.value;setVol('sv',v);};
+  $('st-sv').onchange=()=>{if(!SND.on)setSnd(true),$('st-mute').checked=false;sfx('coin');};
+  if($('st-mv'))$('st-mv').oninput=e=>{au();$('st-mvn').textContent=e.target.value;setVol('mv',e.target.value/100);};
   if($('ac-login'))$('ac-login').onclick=askLogin;if($('ac-up'))$('ac-up').onclick=fbSignup;
   if($('ac-out'))$('ac-out').onclick=()=>FB.user&&FB.user.isAnonymous&&$('ac-out').textContent.includes('다른')?(sheet('다른 ID로 로그인',(()=>{const d=document.createElement('div');d.innerHTML=`<div class="px panel" style="display:flex;flex-direction:column;gap:8px"><p style="margin:0" class="gold">다른 ID로 로그인하면 지금 게스트 기록은 사라져요.</p>${loginForm('login')}</div>`;return d;})(),[{t:'로그인',cls:'coral',on:fbLogin},{t:'취소',cls:'sea',on:openSave}],'cloud')):fbLogout();
   $('cl-now').onclick=async()=>{CL.stale=false;S.ts=Date.now();save();clearTimeout(CL.timer);await cloudPush();toast(CL.st==='on'?'계정에 저장했어요':'저장하지 못했어요');openSave();};
