@@ -57,6 +57,7 @@ h2,h3{margin:0;font-weight:700}
 .card.H{--bg:#2a1240;--hi:#ff9ec0;--lo:#4fa8ff}.H.flip{animation:flip .4s steps(5) both,shine .5s .4s steps(2) 5}
 /* 상단 자원 */
 #top{display:flex;gap:3px;padding:12px 10px 4px;align-items:center}
+#top{gap:2px}#top .res{padding:3px 2px;gap:2px}#top .res b{font-size:13px;letter-spacing:-.5px}#top #cld1,#top #snd1{padding:4px!important}@media (max-width:380px){#top .res .ic{zoom:.75}#top .res b{font-size:12px}}
 .res{--bg:#0a223f;display:flex;align-items:center;gap:3px;padding:3px 4px 3px 3px;font-weight:700;font-variant-numeric:tabular-nums;flex:1;min-width:0;justify-content:flex-start}
 .res b{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #main{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;padding:6px 10px 14px}
@@ -915,7 +916,7 @@ $('c-info').onclick=()=>sheet('에너지와 경험치',`<div style="display:flex
  <div class="li px">${ic('deco',1)}<div class="tx"><b>방 꾸미기 보너스</b><span class="dim">지금 놀아주기 경험치 +${Math.round(bon('exp')*100)}%</span></div></div></div>`,[{t:'알겠어요'}]);
 
 /* ---------- 렌더 ---------- */
-const kfmt=n=>n>=10000?(Math.floor(n/1000)/10)+'만':n.toLocaleString();
+const kfmt=n=>n>=10000?(Math.floor(n/1000)/10)+'만':String(n);
 function renderTop(){$('r-dia').textContent=kfmt(S.dia||0);renderAds();$('r-coin').textContent=kfmt(S.coins);$('r-food').textContent=S.food;$('r-toy').textContent=S.toys;}
 function renderHome(){renderQ();
   const c=cur();$('catname').innerHTML=`납작냥 <span class="tag ${c.r}">${RL(c.r)}</span> ${c.name}`;
